@@ -30,9 +30,7 @@ public class Device {
 
     public void update(Device updated) {
         if (this.state == DeviceState.IN_USE) {
-            if (!this.name.equals(updated.name) || !this.brand.equals(updated.brand)) {
-                throw new IllegalStateException("Name and brand cannot be updated while device is in use.");
-            }
+            throw DeviceInUseException.cannotUpdate();
         }
 
         if (!this.creationTime.equals(updated.creationTime)) {
@@ -46,7 +44,26 @@ public class Device {
 
     public void validateDeletion() {
         if (this.state == DeviceState.IN_USE) {
-            throw new IllegalStateException("Devices in use cannot be deleted.");
+            throw DeviceInUseException.cannotDelete();
+        }
+    }
+
+    public static class DeviceInUseException extends RuntimeException {
+
+        public DeviceInUseException(String message) {
+            super(message);
+        }
+
+        public DeviceInUseException(String message, Throwable cause) {
+            super(message, cause);
+        }
+
+        public static DeviceInUseException cannotDelete() {
+            return new DeviceInUseException("Devices in use cannot be deleted");
+        }
+
+        public static DeviceInUseException cannotUpdate() {
+            return new DeviceInUseException("Devices in use cannot be update");
         }
     }
 }
