@@ -66,7 +66,6 @@ class DeviceServiceTest {
         ReflectionTestUtils.setField(maintenanceDevice, "creationTime", LocalDateTime.of(2025, 1, 3, 12, 0, 0));
     }
 
-    // CRUD BÁSICO
     @Test
     void shouldCreateDevice() {
         // Arrange
@@ -149,7 +148,6 @@ class DeviceServiceTest {
         verify(repository).findById(nonExistentId);
     }
 
-    // VALIDAÇÕES OBRIGATÓRIAS
     @Test
     void shouldNotUpdateCreationTime() {
         // Arrange
@@ -284,7 +282,6 @@ class DeviceServiceTest {
         verify(repository).findAll(any(Example.class));
     }
 
-    // UPDATES
     @Test
     void shouldUpdateDeviceCompletely() {
         // Arrange

@@ -29,7 +29,6 @@ class DeviceTest {
     }
 
     @Test
-        // Teste criação válida
     void shouldCreateDeviceWithValidData() {
         // Arrange & Act
         Device device = Device.builder()
@@ -45,13 +44,11 @@ class DeviceTest {
         assertEquals("Apple", device.getBrand());
         assertEquals(DeviceState.AVAILABLE, device.getState());
         assertNotNull(device.getCreationTime());
-        // Validate with Bean Validation
         Set<ConstraintViolation<Device>> violations = validator.validate(device);
         assertTrue(violations.isEmpty(), "Device with valid data should have no validation errors");
     }
 
     @Test
-        // Teste se creationTime é definido automaticamente
     void shouldSetCreationTimeOnConstruction() {
         // Arrange
         LocalDateTime beforeCreation = LocalDateTime.now();
@@ -64,7 +61,6 @@ class DeviceTest {
         LocalDateTime afterCreation = LocalDateTime.now();
         // Assert
         assertNotNull(device.getCreationTime(), "Creation time should be automatically set");
-        // Verify creation time is within reasonable range (within 1 second)
         assertTrue(
             device.getCreationTime().isAfter(beforeCreation.minus(1, ChronoUnit.SECONDS)) &&
                 device.getCreationTime().isBefore(afterCreation.plus(1, ChronoUnit.SECONDS)),
@@ -84,7 +80,6 @@ class DeviceTest {
         LocalDateTime afterCreation = LocalDateTime.now();
         // Assert
         assertNotNull(device.getCreationTime(), "Creation time should be automatically set with no-args constructor");
-        // Verify creation time is within reasonable range
         assertTrue(
             device.getCreationTime().isAfter(beforeCreation.minus(1, ChronoUnit.SECONDS)) &&
                 device.getCreationTime().isBefore(afterCreation.plus(1, ChronoUnit.SECONDS)),
@@ -93,7 +88,6 @@ class DeviceTest {
     }
 
     @Test
-        // Teste validações @NotNull, @NotBlank
     void shouldValidateRequiredFields() {
         // Test validation for name
         Device deviceWithoutName = Device.builder()
@@ -149,7 +143,6 @@ class DeviceTest {
     }
 
     @Test
-        // Teste se aceita apenas estados válidos
     void shouldValidateDeviceState() {
         // Test all valid states
         for (DeviceState state : DeviceState.values()) {
@@ -228,10 +221,8 @@ class DeviceTest {
                               .brand("Apple")
                               .state(DeviceState.AVAILABLE)
                               .build();
-
         // Act
         String toString = device.toString();
-
         // Assert
         assertNotNull(toString);
         assertTrue(toString.contains("iPhone 15"), "toString should contain name");
