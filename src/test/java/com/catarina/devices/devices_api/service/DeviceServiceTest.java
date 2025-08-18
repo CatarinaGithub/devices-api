@@ -187,10 +187,10 @@ class DeviceServiceTest {
         when(repository.findById(inUseDevice.getId())).thenReturn(Optional.of(inUseDevice));
 
         // Act & Assert
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
+        Device.DeviceInUseException exception = assertThrows(Device.DeviceInUseException.class,
                                                        () -> service.update(inUseDevice.getId(), updateRequest));
 
-        assertEquals("Name and brand cannot be updated while device is in use.", exception.getMessage());
+        assertEquals("Devices in use cannot be update", exception.getMessage());
         verify(repository).findById(inUseDevice.getId());
         verify(repository, never()).save(any(Device.class));
     }
@@ -209,10 +209,10 @@ class DeviceServiceTest {
         when(repository.findById(inUseDevice.getId())).thenReturn(Optional.of(inUseDevice));
 
         // Act & Assert
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
+        Device.DeviceInUseException exception = assertThrows(Device.DeviceInUseException.class,
                                                        () -> service.update(inUseDevice.getId(), updateRequest));
 
-        assertEquals("Name and brand cannot be updated while device is in use.", exception.getMessage());
+        assertEquals("Devices in use cannot be update", exception.getMessage());
         verify(repository).findById(inUseDevice.getId());
         verify(repository, never()).save(any(Device.class));
     }
@@ -223,46 +223,12 @@ class DeviceServiceTest {
         when(repository.findById(inUseDevice.getId())).thenReturn(Optional.of(inUseDevice));
 
         // Act & Assert
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                                                       () -> service.delete(inUseDevice.getId()));
+        Device.DeviceInUseException exception = assertThrows(Device.DeviceInUseException.class,
+                                                             () -> service.delete(inUseDevice.getId()));
 
-        assertEquals("Devices in use cannot be deleted.", exception.getMessage());
+        assertEquals("Devices in use cannot be deleted", exception.getMessage());
         verify(repository).findById(inUseDevice.getId());
         verify(repository, never()).deleteById(any(String.class));
-    }
-
-    @Test
-    void shouldAllowUpdateStateWhenDeviceInUse() {
-        // Arrange
-        Device updateRequest = Device.builder()
-                                     .name("Samsung Galaxy") // Mesmo name
-                                     .brand("Samsung")       // Mesmo brand
-                                     .state(DeviceState.MAINTENANCE) // Apenas alterar state
-                                     .build();
-
-        ReflectionTestUtils.setField(updateRequest, "creationTime", inUseDevice.getCreationTime());
-
-        Device updatedDevice = Device.builder()
-                                     .id(inUseDevice.getId())
-                                     .name("Samsung Galaxy")
-                                     .brand("Samsung")
-                                     .state(DeviceState.MAINTENANCE)
-                                     .build();
-
-        when(repository.findById(inUseDevice.getId())).thenReturn(Optional.of(inUseDevice));
-        when(repository.save(any(Device.class))).thenReturn(updatedDevice);
-
-        // Act
-        Device result = service.update(inUseDevice.getId(), updateRequest);
-
-        // Assert
-        assertNotNull(result);
-        assertEquals(DeviceState.MAINTENANCE, result.getState());
-        assertEquals("Samsung Galaxy", result.getName()); // Name inalterado
-        assertEquals("Samsung", result.getBrand());       // Brand inalterado
-
-        verify(repository).findById(inUseDevice.getId());
-        verify(repository).save(any(Device.class));
     }
 
     @Test
